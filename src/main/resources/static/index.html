@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Expense Tracker</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <script src="/js/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to main content</a>
+
+  <header class="site-header">
+    <h1 class="brand">Expense Tracker</h1>
+    <nav id="main-nav" class="main-nav" aria-label="Main" hidden>
+      <button type="button" class="nav-btn" data-view="dashboard">Dashboard</button>
+      <button type="button" class="nav-btn" data-view="expenses">Expenses</button>
+      <button type="button" class="nav-btn" data-view="budgets">Budgets</button>
+    </nav>
+    <div id="user-box" class="user-box" hidden>
+      <span id="user-name" class="user-name"></span>
+      <button type="button" id="logout-btn" class="btn btn-secondary">Log out</button>
+    </div>
+  </header>
+
+  <div id="flash" class="flash"></div>
+
+  <main id="main" class="container">
+
+    <!-- ===== Auth ===== -->
+    <section id="auth-section" class="auth" aria-labelledby="auth-heading">
+      <p id="auth-notice" class="notice" role="status" hidden></p>
+
+      <div id="login-panel" class="card">
+        <h2 id="auth-heading">Sign in</h2>
+        <form id="login-form" novalidate>
+          <div class="form-error" role="alert" hidden></div>
+          <div class="field">
+            <label for="login-username">Username</label>
+            <input id="login-username" name="username" type="text" autocomplete="username" required>
+            <span class="field-error" data-error-for="username"></span>
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" autocomplete="current-password" required>
+            <span class="field-error" data-error-for="password"></span>
+          </div>
+          <button type="submit" class="btn btn-primary">Sign in</button>
+        </form>
+        <p class="switch">No account yet? <button type="button" class="link-btn" id="show-register">Create one</button></p>
+      </div>
+
+      <div id="register-panel" class="card" hidden>
+        <h2 id="register-heading">Create account</h2>
+        <form id="register-form" novalidate>
+          <div class="form-error" role="alert" hidden></div>
+          <div class="field">
+            <label for="reg-username">Username</label>
+            <input id="reg-username" name="username" type="text" autocomplete="username" minlength="3" maxlength="50"
+                   aria-describedby="reg-username-hint" required>
+            <span class="hint" id="reg-username-hint">3-50 characters: letters, digits and underscore.</span>
+            <span class="field-error" data-error-for="username"></span>
+          </div>
+          <div class="field">
+            <label for="reg-email">Email</label>
+            <input id="reg-email" name="email" type="email" autocomplete="email" maxlength="100" required>
+            <span class="field-error" data-error-for="email"></span>
+          </div>
+          <div class="field">
+            <label for="reg-password">Password</label>
+            <input id="reg-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72"
+                   aria-describedby="reg-password-hint" required>
+            <span class="hint" id="reg-password-hint">8-72 characters with an upper-case letter, a lower-case letter and a digit.</span>
+            <span class="field-error" data-error-for="password"></span>
+          </div>
+          <button type="submit" class="btn btn-primary">Create account</button>
+        </form>
+        <p class="switch">Already registered? <button type="button" class="link-btn" id="show-login">Sign in</button></p>
+      </div>
+    </section>
+
+    <!-- ===== Dashboard ===== -->
+    <section id="view-dashboard" aria-labelledby="heading-dashboard" hidden>
+      <div class="view-head">
+        <h2 id="heading-dashboard" tabindex="-1">Dashboard</h2>
+        <div class="month-picker">
+          <label for="dash-month">Month</label>
+          <input id="dash-month" type="month" pattern="\d{4}-(0[1-9]|1[0-2])" placeholder="YYYY-MM">
+        </div>
+      </div>
+      <div id="dashboard-content" aria-live="polite"></div>
+    </section>
+
+    <!-- ===== Expenses ===== -->
+    <section id="view-expenses" aria-labelledby="heading-expenses" hidden>
+      <div class="view-head">
+        <h2 id="heading-expenses" tabindex="-1">Expenses</h2>
+      </div>
+
+      <div class="card">
+        <h3 id="expense-form-title">Add expense</h3>
+        <form id="expense-form" novalidate>
+          <div class="form-error" role="alert" hidden></div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="exp-amount">Amount (INR)</label>
+              <input id="exp-amount" name="amount" type="number" step="0.01" min="0.01" inputmode="decimal" required>
+              <span class="field-error" data-error-for="amount"></span>
+            </div>
+            <div class="field">
+              <label for="exp-category">Category</label>
+              <select id="exp-category" name="categoryId" required></select>
+              <span class="field-error" data-error-for="categoryId"></span>
+            </div>
+            <div class="field">
+              <label for="exp-date">Date</label>
+              <input id="exp-date" name="expenseDate" type="date" required>
+              <span class="field-error" data-error-for="expenseDate"></span>
+            </div>
+            <div class="field field-wide">
+              <label for="exp-description">Description (optional)</label>
+              <input id="exp-description" name="description" type="text" maxlength="255">
+              <span class="field-error" data-error-for="description"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" id="expense-submit" class="btn btn-primary">Add expense</button>
+            <button type="button" id="expense-cancel" class="btn btn-secondary" hidden>Cancel edit</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3>Filter expenses</h3>
+        <form id="filter-form" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="filter-from">From</label>
+              <input id="filter-from" name="from" type="date">
+            </div>
+            <div class="field">
+              <label for="filter-to">To</label>
+              <input id="filter-to" name="to" type="date">
+            </div>
+            <div class="field">
+              <label for="filter-category">Category</label>
+              <select id="filter-category" name="categoryId"></select>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Apply filters</button>
+            <button type="button" id="filter-reset" class="btn btn-secondary">Reset</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="expense-list" aria-live="polite"></div>
+      <nav id="pagination" class="pagination" aria-label="Expense pages" hidden>
+        <button type="button" id="page-prev" class="btn btn-secondary">Previous</button>
+        <span id="page-info" class="page-info"></span>
+        <button type="button" id="page-next" class="btn btn-secondary">Next</button>
+      </nav>
+    </section>
+
+    <!-- ===== Budgets ===== -->
+    <section id="view-budgets" aria-labelledby="heading-budgets" hidden>
+      <div class="view-head">
+        <h2 id="heading-budgets" tabindex="-1">Budgets</h2>
+        <div class="month-picker">
+          <label for="budget-month">Month</label>
+          <input id="budget-month" type="month" pattern="\d{4}-(0[1-9]|1[0-2])" placeholder="YYYY-MM">
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Set budget for <span id="budget-month-label"></span></h3>
+        <p class="hint">Saving a budget for a category that already has one for this month updates it.</p>
+        <form id="budget-form" novalidate>
+          <div class="form-error" role="alert" hidden></div>
+          <div class="form-grid">
+            <div class="field">
+              <label for="bud-category">Category</label>
+              <select id="bud-category" name="categoryId" required></select>
+              <span class="field-error" data-error-for="categoryId"></span>
+            </div>
+            <div class="field">
+              <label for="bud-limit">Limit (INR)</label>
+              <input id="bud-limit" name="limitAmount" type="number" step="0.01" min="0.01" inputmode="decimal" required>
+              <span class="field-error" data-error-for="limitAmount"></span>
+            </div>
+          </div>
+          <div class="actions">
+            <button type="submit" class="btn btn-primary">Save budget</button>
+          </div>
+        </form>
+      </div>
+
+      <div id="budget-list" aria-live="polite"></div>
+    </section>
+  </main>
+</body>
+</html>
